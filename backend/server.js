@@ -4,6 +4,7 @@ const cors = require("cors");
 const env = require("dotenv");
 env.config();
 const app = express();
+app.set("trust proxy", 1);
 const allowedOrigins = [
   "http://localhost:5500",
   "http://127.0.0.1:5500",
