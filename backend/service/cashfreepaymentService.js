@@ -41,7 +41,7 @@ const createOrder = async (
 
       order_meta: {
         return_url: `${process.env.FRONTEND_URL}/payment/payment-success.html?order_id={order_id}`,
-        notify_url: `${process.env.BACKEND_URL}/api/payment/webhook`,
+        notify_url: `${process.env.FRONTEND_URL}/api/payment/webhook`,
         payment_methods: "cc,dc,upi",
       },
 
