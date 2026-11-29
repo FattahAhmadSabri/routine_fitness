@@ -3,72 +3,128 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5faf6" />
+    <meta
+      name="description"
+      content="Routine AI - Your personal health and fitness assistant."
+    />
+
     <title>Routine AI | Health Assistant</title>
-    <link rel="stylesheet" href="./aiHealth.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     />
+
+    <link rel="stylesheet" href="./aiHealth.css" />
   </head>
+
   <body>
     <div class="app">
+      <!-- Header -->
       <header class="topbar">
         <div class="brand">
-          <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+          <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+          </div>
+
           <div>
             <h2>Routine AI</h2>
             <small>Your personal health companion</small>
           </div>
         </div>
 
-        <div class="status"><span></span> AI Assistant</div>
+        <div class="header-actions">
+          <span class="status">
+            <span class="status-dot"></span>
+            AI Assistant
+          </span>
+
+          <button
+            type="button"
+            class="new-chat-btn"
+            id="newChatBtn"
+            title="Start new conversation"
+          >
+            <i class="fa-solid fa-plus"></i>
+            New chat
+          </button>
+        </div>
       </header>
 
-      <main class="chat-container">
+      <!-- Chat content -->
+      <main class="chat-container" id="chatContainer">
+        <!-- Welcome screen -->
         <section class="welcome" id="welcome">
           <div class="welcome-icon">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
           </div>
 
-          <h1>How can I help you today?</h1>
-          <p>
+          <p class="welcome-label" id="welcomeLabel">
+            YOUR PERSONAL HEALTH ASSISTANT
+          </p>
+
+          <h1 id="welcomeHeading">How can I help you today?</h1>
+
+          <p class="welcome-description" id="welcomeDescription">
             Ask me anything about your health, nutrition, fitness or wellness.
           </p>
 
-          <div class="suggestions">
-            <button
-              onclick="
-                sendSuggestion('How much protein should I consume daily?')
-              "
-            >
-              <i class="fa-solid fa-drumstick-bite"></i>
-              Daily protein intake
-            </button>
+          <!-- User health summary -->
+          <div class="health-context" id="healthContext" hidden>
+            <div class="context-heading">
+              <i class="fa-solid fa-user-check"></i>
+              <span id="contextName">Your health profile</span>
+            </div>
 
-            <button
-              onclick="sendSuggestion('How can I improve my sleep quality?')"
-            >
-              <i class="fa-solid fa-moon"></i>
-              Improve my sleep
-            </button>
+            <div class="context-metrics" id="contextMetrics"></div>
 
-            <button
-              onclick="sendSuggestion('Suggest a healthy daily diet plan.')"
-            >
-              <i class="fa-solid fa-bowl-food"></i>
-              Healthy diet plan
-            </button>
+            <p class="context-date" id="contextDate"></p>
 
-            <button onclick="sendSuggestion('How can I improve my fitness?')">
-              <i class="fa-solid fa-heart-pulse"></i>
-              Fitness guidance
-            </button>
+            <!-- Data sharing control -->
+            <label class="share-toggle" for="shareToggle">
+              <input type="checkbox" id="shareToggle" checked />
+              <span>Share this data with Routine AI</span>
+            </label>
+            <p class="share-note" id="shareNote"></p>
+          </div>
+
+          <!-- Dynamic suggestions -->
+          <div class="suggestion-section">
+            <div class="suggestion-heading">
+              <div>
+                <h3>Recommended for you</h3>
+                <p id="suggestionDescription">
+                  Personalized questions based on your health data
+                </p>
+              </div>
+
+              <!-- fa-sparkles is Pro-only; this icon exists in the free set -->
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+
+            <div class="suggestions" id="suggestions">
+              <div class="suggestion-loading">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                Preparing your recommendations...
+              </div>
+            </div>
           </div>
         </section>
 
-        <section class="messages" id="messages"></section>
+        <!-- Conversation messages -->
+        <section class="messages" id="messages" aria-live="polite"></section>
       </main>
 
+      <!-- Chat input -->
       <footer class="chat-footer">
         <form id="chatForm">
           <input
@@ -76,19 +132,22 @@
             id="userInput"
             placeholder="Ask Routine AI anything..."
             autocomplete="off"
+            maxlength="2000"
+            required
           />
 
-          <button type="submit" id="sendBtn">
+          <button type="submit" id="sendBtn" aria-label="Send message">
             <i class="fa-solid fa-paper-plane"></i>
           </button>
         </form>
 
-        <p>
+        <p class="disclaimer">
           AI can make mistakes. Consult a healthcare professional for medical
           advice.
         </p>
       </footer>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
     <script src="../config/api.js"></script>
     <script src="./aiHealth.js"></script>
