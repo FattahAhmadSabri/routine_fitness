@@ -46,6 +46,11 @@ export async function mountUserForm() {
 
     const password = $("#userPassword").value;
 
+    if (!payload.name || !payload.email) {
+      toast("Name and email are required.", true);
+      return;
+    }
+
     if (
       !Number.isInteger(payload.age) ||
       payload.age < 1 ||
@@ -95,17 +100,14 @@ export function openUserForm(user = null) {
 
   $("#userId").value = userId || "";
 
-  // Personal information
   $("#userName").value = user?.name || "";
   $("#userEmail").value = user?.email || "";
   $("#userAge").value = user?.age ?? "";
   $("#userGender").value = user?.gender || "";
 
-  // Account information
   $("#userRole").value = user?.role || "user";
   $("#userPremium").checked = Boolean(user?.isPremium);
 
-  // Password
   $("#userPassword").value = "";
   $("#userPassword").required = !user;
 
@@ -113,18 +115,10 @@ export function openUserForm(user = null) {
     ? "Leave blank to keep existing password"
     : "Enter password";
 
-  // System metadata
-  if ($("#userMetadata")) {
-    $("#userMetadata").hidden = !user;
-  }
+  $("#passwordHint").textContent = user
+    ? "Leave blank to keep the existing password."
+    : "Password is required when creating a user.";
 
-  if (user) {
-    $("#displayUserId").value = user.id ?? user._id ?? "";
-    $("#createdAt").value = formatDateTime(user.createdAt);
-    $("#updatedAt").value = formatDateTime(user.updatedAt);
-  }
-
-  // Form title
   $("#userFormTitle").textContent = user ? "Edit user" : "Create user";
 
   $("#saveUserBtn").textContent = user ? "Save changes" : "Create user";
@@ -138,17 +132,4 @@ export function closeUserForm() {
 
   $("#userModal").hidden = true;
   $("#userForm").reset();
-}
-
-function formatDateTime(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return date.toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }
