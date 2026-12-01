@@ -8,7 +8,7 @@ const sendEmail = async (to, subject, htmlContent) => {
   try {
     const response = await brevo.transactionalEmails.sendTransacEmail({
       sender: {
-        name: "Expense Tracker",
+        name: "Routine",
         email: process.env.BREVO_SENDER,
       },
 
@@ -24,11 +24,9 @@ const sendEmail = async (to, subject, htmlContent) => {
     });
 
     console.log("Email Sent");
-    
 
     return response;
   } catch (error) {
-   
     throw error;
   }
 };

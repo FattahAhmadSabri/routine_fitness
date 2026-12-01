@@ -48,8 +48,11 @@ const loginService = async (email, password) => {
 const forgotPasswordService = async (email) => {
   const transaction = await sequelize.transaction();
 
+  let user;
+  let resetRequest;
+
   try {
-    const user = await User.findOne({
+    user = await User.findOne({
       where: { email },
       transaction,
     });
@@ -70,7 +73,7 @@ const forgotPasswordService = async (email) => {
       },
     );
 
-    const resetRequest = await ForgotPassword.create(
+    resetRequest = await ForgotPassword.create(
       {
         userId: user.id,
         isActive: true,
@@ -80,21 +83,33 @@ const forgotPasswordService = async (email) => {
     );
 
     await transaction.commit();
+  } catch (error) {
+    if (!transaction.finished) {
+      await transaction.rollback();
+    }
+
+    throw error;
+  }
+
+  // Send email AFTER database transaction commits
+  try {
+    const resetUrl = `${process.env.FRONTEND_URL}/loginAuth/reset-password.html?id=${resetRequest.id}`;
 
     await sendEmail(
       user.email,
       "Reset Password",
       `
-      <a href="${process.env.FRONTEND_URL}/loginAuth/reset-password.html?id=${resetRequest.id}">
-    Reset Password
-</a>
+        <p>You requested a password reset.</p>
+        <a href="${resetUrl}">Reset Password</a>
+        <p>This link expires in 30 minutes.</p>
       `,
     );
 
     return true;
   } catch (error) {
-    await transaction.rollback();
-    throw error;
+    console.error("Forgot password email error:", error);
+
+    throw new Error("Unable to send password reset email.");
   }
 };
 
