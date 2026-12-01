@@ -148,6 +148,122 @@ loginForm?.addEventListener("submit", async (e) => {
 });
 
 // ==========================================
+// QUICK LOGIN CREDENTIALS
+// ==========================================
+
+const quickLoginAccounts = {
+  admin: {
+    email: "testadmin@gmail.com",
+    password: "testAdmin4321",
+  },
+
+  user: {
+    email: "sabritest@gmail.com",
+    password: "testuser4321",
+  },
+};
+
+// ==========================================
+// QUICK LOGIN HANDLER
+// ==========================================
+
+async function quickLogin(accountType) {
+  const account = quickLoginAccounts[accountType];
+
+  if (!account) {
+    showMessage("Invalid account selected.");
+    return;
+  }
+
+  // Autofill login form
+  emailInput.value = account.email;
+  passwordInput.value = account.password;
+
+  // Clear previous message
+  message.textContent = "";
+
+  // Trigger the same login API
+  setLoading(true);
+
+  try {
+    const response = await api.post("/user/login", {
+      email: account.email,
+      password: account.password,
+    });
+
+    const result = response.data;
+
+    if (!result.success || !result.token) {
+      showMessage(result.message || "Login failed.");
+      return;
+    }
+
+    const user = result.data;
+
+    if (!user || !user.role) {
+      showMessage("User role not found in login response.");
+      console.error("Login response:", result);
+      return;
+    }
+
+    // Store authentication details
+    localStorage.setItem("token", result.token);
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isPremium: user.isPremium,
+      }),
+    );
+
+    showMessage("Login successful!", "success");
+
+    // Role-based redirect
+    if (user.role.toLowerCase() === "admin") {
+      window.location.href = "../routine-admin-panel/admin.html";
+    } else {
+      window.location.href = "../home/bmiHome.html";
+    }
+  } catch (error) {
+    if (error.response) {
+      const status = error.response.status;
+
+      if (status === 400 || status === 401) {
+        showMessage("Invalid email or password.");
+      } else if (status === 403) {
+        showMessage("Access denied.");
+      } else if (status === 429) {
+        showMessage("Too many login attempts. Try again later.");
+      } else {
+        showMessage(error.response.data?.message || "Something went wrong.");
+      }
+    } else {
+      showMessage("Unable to connect to the server.");
+    }
+
+    console.error("Quick Login Error:", error);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ==========================================
+// QUICK LOGIN BUTTON EVENTS
+// ==========================================
+
+document.getElementById("adminQuickLogin")?.addEventListener("click", () => {
+  quickLogin("admin");
+});
+
+document.getElementById("userQuickLogin")?.addEventListener("click", () => {
+  quickLogin("user");
+});
+
+// ==========================================
 // FORGOT PASSWORD
 // ==========================================
 
