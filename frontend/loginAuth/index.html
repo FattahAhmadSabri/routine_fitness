@@ -20,88 +20,148 @@
   <body>
     <main class="login-container">
       <section class="login-card">
-        <div class="logo">R<span>.</span></div>
+        <!-- LEFT SIDE: LOGIN FORM -->
+        <div class="login-left">
+          <div class="logo">R<span>.</span></div>
 
-        <div class="heading">
-          <h1>Welcome back</h1>
-          <p>Enter your credentials to access your account.</p>
-        </div>
-
-        <form id="loginForm">
-          <div class="form-group">
-            <label for="email">Email address</label>
-
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="name@example.com"
-              autocomplete="username"
-              required
-            />
+          <div class="heading">
+            <h1>Welcome back</h1>
+            <p>Enter your credentials to access your account.</p>
           </div>
 
-          <div class="form-group">
-            <div class="password-label">
-              <label for="password">Password</label>
-
-              <a href="forgotPassword.html"> Forgot password? </a>
-            </div>
-
-            <div class="password-wrapper">
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="email">Email address</label>
               <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
+                type="email"
+                id="email"
+                name="email"
+                placeholder="name@example.com"
+                autocomplete="username"
                 required
               />
-
-              <button
-                type="button"
-                id="togglePassword"
-                aria-label="Show password"
-              >
-                Show
-              </button>
             </div>
-          </div>
 
-          <div class="remember-row">
-            <label>
-              <input type="checkbox" id="remember" />
-              Remember me
-            </label>
-          </div>
+            <div class="form-group">
+              <div class="password-label">
+                <label for="password">Password</label>
+                <a href="forgotPassword.html">Forgot password?</a>
+              </div>
 
-          <button type="submit" id="loginBtn" class="login-btn">
-            <span id="btnText">Sign in</span>
-            <span id="loader" class="loader hidden"></span>
-          </button>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
 
-          <p id="message" role="alert" aria-live="polite"></p>
-        </form>
+                <button
+                  type="button"
+                  id="togglePassword"
+                  aria-label="Show password"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
 
-        <div class="divider">
-          <span>OR</span>
+            <div class="remember-row">
+              <label>
+                <input type="checkbox" id="remember" />
+                Remember me
+              </label>
+            </div>
+
+            <button type="submit" id="loginBtn" class="login-btn">
+              <span id="btnText">Sign in</span>
+              <span id="loader" class="loader hidden"></span>
+            </button>
+
+            <p id="message" role="alert" aria-live="polite"></p>
+          </form>
+
+          <p class="signup-text">
+            Don't have an account?
+            <a href="./register.html">Create account</a>
+          </p>
         </div>
 
-        <button type="button" class="google-btn" id="googleLogin">
-          Continue with Google
-        </button>
+        <!-- RIGHT SIDE: QUICK LOGIN -->
+        <aside class="login-right">
+          <div class="quick-header">
+            <span class="quick-icon">✦</span>
+            <h2>Quick access</h2>
+            <p>Choose an account to quickly fill the login credentials.</p>
+          </div>
 
-        <p class="signup-text">
-          Don't have an account?
-          <a href="./register.html">Create account</a>
-        </p>
+          <!-- ADMIN -->
+          <div class="quick-login-card admin-card">
+            <div class="quick-card-top">
+              <div>
+                <span class="account-label">ADMIN ACCOUNT</span>
+                <h3>HR / Admin</h3>
+              </div>
+              <span class="account-badge admin-badge">Admin</span>
+            </div>
+
+            <div class="credential-item">
+              <span>Email</span>
+              <strong>testadmin@gmail.com</strong>
+            </div>
+
+            <div class="credential-item">
+              <span>Password</span>
+              <strong>testAdmin4321</strong>
+            </div>
+
+            <button
+              type="button"
+              class="quick-login-btn admin-btn"
+              id="adminQuickLogin"
+            >
+              Use Admin Account →
+            </button>
+          </div>
+
+          <!-- USER -->
+          <div class="quick-login-card user-card">
+            <div class="quick-card-top">
+              <div>
+                <span class="account-label">USER ACCOUNT</span>
+                <h3>Regular User</h3>
+              </div>
+              <span class="account-badge user-badge">User</span>
+            </div>
+
+            <div class="credential-item">
+              <span>Email</span>
+              <strong>sabritest@gmail.com</strong>
+            </div>
+
+            <div class="credential-item">
+              <span>Password</span>
+              <strong>testuser4321</strong>
+            </div>
+
+            <button
+              type="button"
+              class="quick-login-btn user-btn"
+              id="userQuickLogin"
+            >
+              Use User Account →
+            </button>
+          </div>
+
+          <p class="quick-note">
+            Select an account to autofill the login form.
+          </p>
+        </aside>
       </section>
 
       <footer class="footer-text">© 2026 Routine. All rights reserved.</footer>
     </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
-    <script src="../config/api.js"></script>
-    <script src="./index.js"></script>
   </body>
 </html>
