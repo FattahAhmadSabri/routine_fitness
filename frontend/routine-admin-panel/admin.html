@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#f5f7f2" />
+    <title>Routine | Admin</title>
+    <link rel="stylesheet" href="./css/admin.css" />
+  </head>
+  <body class="locked">
+    <div class="gate" id="gate" role="status">
+      <div class="gate-card">
+        <span class="spinner" id="gateSpinner"></span>
+        <p id="gateMessage">Verifying administrator access…</p>
+        <a id="gateLogin" href="../../loginAuth/index.html" hidden
+          >Return to sign in</a
+        >
+      </div>
+    </div>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview"
+          ><span class="brand-mark">R</span
+          ><span>ROUTINE<small>ADMIN CONSOLE</small></span></a
+        >
+        <nav class="nav">
+          <a href="#overview" data-page="overview" class="active"
+            >▦ <span>Overview</span></a
+          >
+          <a href="#users" data-page="users"
+            >♙ <span>Users</span><b id="userBadge">0</b></a
+          >
+          <a href="#payments" data-page="payments">◇ <span>Payments</span></a>
+          <a href="#health" data-page="health">♡ <span>Health records</span></a>
+          <a href="#ai" data-page="ai">✳ <span>AI activity</span></a>
+          <a href="#exports" data-page="exports">⇩ <span>Exports</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="privacy-note">
+            <b>Private workspace</b>
+            <p>
+              Only access personal and health records when required for support
+              or operations.
+            </p>
+          </div>
+          <button id="logoutBtn" class="nav-logout" type="button">
+            ↪ Sign out
+          </button>
+        </div>
+      </aside>
+      <main class="main" id="main">
+        <header class="topbar">
+          <button
+            id="menuBtn"
+            class="menu-btn"
+            type="button"
+            aria-label="Toggle navigation"
+          >
+            ☰
+          </button>
+          <div>
+            <small>WORKSPACE / <span id="breadcrumb">OVERVIEW</span></small>
+            <h1 id="pageTitle">Overview</h1>
+          </div>
+          <div class="admin-chip">
+            <span id="adminAvatar">A</span>
+            <div>
+              <b id="adminName">Administrator</b><small>Administrator</small>
+            </div>
+          </div>
+        </header>
+        <section class="page visible" id="page-overview">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">CONTROL CENTER</p>
+              <h2>Platform overview</h2>
+              <p class="muted">A live snapshot of your Routine application.</p>
+            </div>
+            <button class="btn primary" id="refreshAllBtn">
+              ↻ Refresh data
+            </button>
+          </div>
+          <div class="stats">
+            <article class="stat">
+              <span>Total users</span><strong id="totalUsers">—</strong
+              ><small>Registered accounts</small>
+            </article>
+            <article class="stat">
+              <span>Premium users</span><strong id="premiumUsers">—</strong
+              ><small>Premium accounts</small>
+            </article>
+            <article class="stat">
+              <span>Successful payments</span
+              ><strong id="successfulPayments">—</strong
+              ><small>Completed transactions</small>
+            </article>
+            <article class="stat">
+              <span>Health records</span><strong id="totalHealth">—</strong
+              ><small>BMI submissions</small>
+            </article>
+          </div>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LATEST ACCOUNTS</p>
+                <h3>Recently registered users</h3>
+              </div>
+              <button class="btn subtle" data-navigate="users">
+                View all →
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Plan</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentUsers">
+                  <tr>
+                    <td colspan="5" class="empty">Waiting for data…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <section class="page" id="page-users">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">ACCOUNT MANAGEMENT</p>
+              <h2>Users</h2>
+              <p class="muted">
+                Create, search, update and remove user accounts.
+              </p>
+            </div>
+            <div class="actions">
+              <button class="btn secondary" id="addUserBtn">＋ Add user</button
+              ><button class="btn primary" id="refreshUsersBtn">
+                ↻ Refresh
+              </button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <input
+                id="userSearch"
+                type="search"
+                placeholder="Search name or email"
+                aria-label="Search users"
+              /><select id="userFilter" aria-label="Filter users">
+                <option value="all">All plans</option>
+                <option value="premium">Premium</option>
+                <option value="free">Free</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Plan</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTable">
+                  <tr>
+                    <td colspan="6" class="empty">Loading users…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="usersCount">0 users</span></div>
+          </div>
+        </section>
+        <section class="page" id="page-payments">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">REVENUE OPERATIONS</p>
+              <h2>Payments</h2>
+              <p class="muted">Review transaction amounts and statuses.</p>
+            </div>
+            <button class="btn primary" id="refreshPaymentsBtn">
+              ↻ Refresh
+            </button>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <input
+                id="paymentSearch"
+                type="search"
+                placeholder="Search order or customer"
+              /><select id="paymentFilter">
+                <option value="all">All statuses</option>
+                <option value="success">Success</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Provider</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTable">
+                  <tr>
+                    <td colspan="6" class="empty">Loading payments…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="paymentsCount">0 transactions</div>
+          </div>
+        </section>
+        <section class="page" id="page-health">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">RESTRICTED DATA</p>
+              <h2>Health records</h2>
+              <p class="muted">
+                BMI records. Display only the minimum information required.
+              </p>
+            </div>
+            <button class="btn primary" id="refreshHealthBtn">↻ Refresh</button>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <input
+                id="healthSearch"
+                type="search"
+                placeholder="Search user or record"
+              /><span class="privacy-label"
+                >⌑ Sensitive health information</span
+              >
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Age</th>
+                    <th>Height</th>
+                    <th>Weight</th>
+                    <th>BMI</th>
+                    <th>Recorded</th>
+                  </tr>
+                </thead>
+                <tbody id="healthTable">
+                  <tr>
+                    <td colspan="6" class="empty">Loading health records…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="healthCount">0 records</div>
+          </div>
+        </section>
+        <section class="page" id="page-ai">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">AI OPERATIONS</p>
+              <h2>AI activity</h2>
+              <p class="muted">
+                Monitor usage and service health. Prompt content is not
+                displayed.
+              </p>
+            </div>
+            <button class="btn primary" id="refreshAiBtn">↻ Refresh</button>
+          </div>
+          <div class="stats three">
+            <article class="stat">
+              <span>AI requests</span><strong id="aiRequests">—</strong>
+            </article>
+            <article class="stat">
+              <span>Failed requests</span><strong id="aiFailures">—</strong>
+            </article>
+            <article class="stat">
+              <span>Average latency</span><strong id="aiLatency">—</strong>
+            </article>
+          </div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Model</th>
+                    <th>Latency</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="aiTable">
+                  <tr>
+                    <td colspan="5" class="empty">Loading AI activity…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="aiCount">0 requests</div>
+          </div>
+        </section>
+        <section class="page" id="page-exports">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">REPORTING</p>
+              <h2>Data exports</h2>
+              <p class="muted">
+                Download CSV reports for operational analysis.
+              </p>
+            </div>
+          </div>
+          <div class="export-grid">
+            <article class="panel export-card">
+              <span>♙</span>
+              <h3>User directory</h3>
+              <p>Names, emails, roles and subscription flags.</p>
+              <button class="btn secondary" data-export="users">
+                Download CSV ↓
+              </button>
+            </article>
+            <article class="panel export-card">
+              <span>₹</span>
+              <h3>Payment records</h3>
+              <p>Order identifiers, amounts, dates and statuses.</p>
+              <button class="btn secondary" data-export="payments">
+                Download CSV ↓
+              </button>
+            </article>
+            <article class="panel export-card">
+              <span>♡</span>
+              <h3>BMI records</h3>
+              <p>Health measurements. Handle this sensitive data carefully.</p>
+              <button
+                class="btn secondary"
+                data-export="health"
+                data-sensitive="true"
+              >
+                Download CSV ↓
+              </button>
+            </article>
+          </div>
+          <div class="notice">
+            <b>Data protection</b>
+            <p>
+              For production, exports should be generated and audit-logged by
+              the backend. The included frontend export is a convenience
+              fallback only.
+            </p>
+          </div>
+        </section>
+        <footer>
+          <span>© <span id="year"></span> ROUTINE</span
+          ><span id="connectionStatus" role="status">● Connecting…</span>
+        </footer>
+      </main>
+    </div>
+    <div id="userFormContainer"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>

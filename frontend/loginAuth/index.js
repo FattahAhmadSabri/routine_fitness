@@ -5,25 +5,57 @@ const passwordInput = document.getElementById("password");
 
 const togglePassword = document.getElementById("togglePassword");
 const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
+const btnText = document.getElementById("btnText");
+const loader = document.getElementById("loader");
 
-// Show / Hide Password
-togglePassword.addEventListener("click", () => {
+// ==========================================
+// SHOW / HIDE PASSWORD
+// ==========================================
+
+togglePassword?.addEventListener("click", () => {
   const isPassword = passwordInput.type === "password";
 
   passwordInput.type = isPassword ? "text" : "password";
-
   togglePassword.textContent = isPassword ? "Hide" : "Show";
+  togglePassword.setAttribute(
+    "aria-label",
+    isPassword ? "Hide password" : "Show password",
+  );
 });
 
-// Message Handler
-function showMessage(text, type = "error") {
-  message.textContent = text;
+// ==========================================
+// MESSAGE HANDLER
+// ==========================================
 
+function showMessage(text, type = "error") {
+  if (!message) return;
+
+  message.textContent = text;
   message.style.color = type === "success" ? "#16803c" : "#dc2626";
 }
 
-// Login API
-loginForm.addEventListener("submit", async (e) => {
+// ==========================================
+// LOGIN LOADER
+// ==========================================
+
+function setLoading(isLoading) {
+  if (loginBtn) loginBtn.disabled = isLoading;
+
+  if (btnText) {
+    btnText.textContent = isLoading ? "Signing in..." : "Sign in";
+  }
+
+  if (loader) {
+    loader.classList.toggle("hidden", !isLoading);
+  }
+}
+
+// ==========================================
+// LOGIN API
+// ==========================================
+
+loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const email = emailInput.value.trim().toLowerCase();
@@ -31,19 +63,21 @@ loginForm.addEventListener("submit", async (e) => {
 
   message.textContent = "";
 
-  // Email Validation
+  // Email validation
   if (!emailInput.checkValidity() || !email) {
     showMessage("Please enter a valid email.");
     emailInput.focus();
     return;
   }
 
-  // Password Validation
+  // Password validation
   if (!password) {
     showMessage("Please enter your password.");
     passwordInput.focus();
     return;
   }
+
+  setLoading(true);
 
   try {
     const response = await api.post("/user/login", {
@@ -51,20 +85,21 @@ loginForm.addEventListener("submit", async (e) => {
       password,
     });
 
-    if (response.data.success) {
-      showMessage(response.data.message || "Login successful!", "success");
-
-      // Only if your backend returns a JWT token.
-      // Prefer HttpOnly cookies for production authentication.
-      if (response.data.token) {
-        localStorage.setItem("token", response.data.token);
-      }
-
-      // Redirect after successful login
-      window.location.href = "../home/bmiHome.html";
-    } else {
+    if (!response.data.success || !response.data.token) {
       showMessage(response.data.message || "Login failed.");
+      return;
     }
+
+    // Store JWT token only
+    localStorage.setItem("token", response.data.token);
+
+    // Clear any old user information
+    localStorage.removeItem("user");
+
+    showMessage("Login successful!", "success");
+
+    // Redirect to home dashboard
+    window.location.href = "../home/bmiHome.html";
   } catch (error) {
     if (error.response) {
       const status = error.response.status;
@@ -85,18 +120,25 @@ loginForm.addEventListener("submit", async (e) => {
     }
 
     console.error("Login Error:", error);
+  } finally {
+    setLoading(false);
   }
 });
 
+// ==========================================
+// FORGOT PASSWORD
+// ==========================================
 
+document
+  .querySelector('a[href="forgotPassword.html"]')
+  ?.addEventListener("click", (e) => {
+    // Allow normal navigation
+  });
 
-// Forgot Password
-document.getElementById("forgotPassword").addEventListener("click", (e) => {
-  e.preventDefault();
-  window.location.href = "forgot-password.html";
-});
+// ==========================================
+// GOOGLE LOGIN
+// ==========================================
 
-// Google Login
-document.getElementById("googleLogin").addEventListener("click", () => {
+document.getElementById("googleLogin")?.addEventListener("click", () => {
   window.location.href = `${API_BASE_URL}/user/google`;
 });

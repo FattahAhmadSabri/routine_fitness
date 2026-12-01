@@ -4,6 +4,8 @@ const {
   forgotPasswordService,
   updatePasswordService,
   getUserByIdService,
+  getAllUserService,
+  updateUserByIdService,
   deleteUserByIdService,
  
 } = require("../service/userService");
@@ -15,9 +17,9 @@ const {
 
 const createUserController = async (req, res) => {
   try {
-    const { name, email,age,gender, password } = req.body;
-    console.log(name, email, password)
-    const response = await createUserService(name, email,age,gender, password);
+    const { name, email,age,gender,role, password } = req.body;
+    
+    const response = await createUserService(name, email,age,gender,role, password);
     return successResponse(res, 201, "User added successfully", response);
   } catch (error) {
     return errorResponse(res, 500, error.message);
@@ -60,6 +62,47 @@ const getUserByMeController = async (req, res) => {
       "User fetched successfully",
       response
     );
+  } catch (error) {
+    return errorResponse(res, 500, error.message);
+  }
+};
+
+const getAllUserController= async (req,res)=>{
+  try {
+      const response = await getAllUserService()
+      return successResponse(
+      res,
+      200,
+      "User fetched successfully",
+      response
+    );
+  } catch (error) {
+    return errorResponse(res, 500, error.message);
+  }
+}
+
+const updateUserbyIdController = async (req, res) => {
+  try {
+    const userId = req.params.id;
+
+    const { name, email, age, gender, role} = req.body;
+
+    const response = await updateUserByIdService(
+      userId,
+      name,
+      email,
+      age,
+      gender,
+      role
+     
+    );
+
+    if (!response) {
+      return errorResponse(res, 404, "User does not exist");
+    }
+
+    return successResponse(res, 200, "User updated successfully", response);
+
   } catch (error) {
     return errorResponse(res, 500, error.message);
   }
@@ -111,5 +154,7 @@ module.exports = {
   forgotPasswordController,
   getUserByMeController,
   updatePasswordController,
-  deleteUserController
+  updateUserbyIdController,
+  deleteUserController,
+  getAllUserController
 };

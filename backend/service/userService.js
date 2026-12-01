@@ -6,13 +6,14 @@ const {
 const sendEmail = require("./emailService");
 const sequelize = require("../utils/dbConfig");
 
-const createUserService = async (name, email, age, gender, password) => {
+const createUserService = async (name, email, age, gender, role, password) => {
   const hashedPassword = await hashPassword(password);
   const result = await User.create({
     name,
     email,
     age,
     gender,
+    role,
     password: hashedPassword,
   });
   const data = result.toJSON();
@@ -143,9 +144,18 @@ const updatePasswordService = async (resetId, password) => {
   }
 };
 
+const getAllUserService = async () => {
+  const response = await User.findAll({
+    attributes: {
+      exclude: ["password"],
+    },
+  });
+
+  return response;
+};
 const getUserByIdService = async (id) => {
   return await User.findByPk(id, {
-    attributes: ["id", "name", "email", "age", "gender", "isPremium"],
+    attributes: ["id", "name", "email", "age", "gender", "role", "isPremium"],
     include: [
       {
         model: BMI,
@@ -168,6 +178,31 @@ const getUserByIdService = async (id) => {
   });
 };
 
+const updateUserByIdService = async (
+  userId,
+  name,
+  email,
+  age,
+  gender,
+  role,
+) => {
+  const user = await User.findByPk(userId);
+
+  if (!user) {
+    return "User does not exist";
+  }
+
+  const response = await user.update({
+    name,
+    email,
+    age,
+    gender,
+    role,
+  });
+
+  return response;
+};
+
 const deleteUserByIdService = async (id) => {
   const response = await User.findByPk(id);
   return response.destroy();
@@ -179,5 +214,7 @@ module.exports = {
   forgotPasswordService,
   updatePasswordService,
   getUserByIdService,
+  updateUserByIdService,
   deleteUserByIdService,
+  getAllUserService,
 };

@@ -1,20 +1,39 @@
 const jwt = require("jsonwebtoken");
+const { User } = require("../model/index");
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader) {
-      return res.status(401).json({ message: "unauthorized User" });
+
+    if (!authHeader?.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized user",
+      });
     }
+
     const token = authHeader.split(" ")[1];
-    if (!token) {
-      return res.status(401).json({ message: "invalid user" });
-    }
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+
+    // Fetch current user from database
+    const user = await User.findByPk(decoded.id);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    req.user = user;
+
     next();
   } catch (error) {
-    res.status(401).json({ message: "unauthorized User" });
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token",
+    });
   }
 };
 

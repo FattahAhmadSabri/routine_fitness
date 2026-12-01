@@ -1,0 +1,8 @@
+import { CONFIG } from "./config.js";
+import { apiGet } from "./api.js";
+import { $, escapeHtml, asArray, formatDate, formatMoney, statusPill, toast, debounce } from "./utils.js";
+let payments=[];
+function render(){const q=$("#paymentSearch").value.toLowerCase(),f=$("#paymentFilter").value;const rows=payments.filter(p=>{const status=String(p.status||p.paymentStatus||"").toLowerCase();const hay=`${p.orderId||p.order_id||p.cf_order_id||p.id||""} ${p.email||p.user?.email||p.user?.name||""}`.toLowerCase();const ok=["success","paid","completed"].includes(status),wait=["pending","processing"].includes(status),bad=["failed","cancelled","canceled","error"].includes(status);return hay.includes(q)&&(f==="all"||(f==="success"&&ok)||(f==="pending"&&wait)||(f==="failed"&&bad));});
+$("#paymentsTable").innerHTML=rows.map(p=>`<tr><td>${escapeHtml(p.orderId||p.order_id||p.cf_order_id||p.id||"—")}</td><td>${escapeHtml(p.user?.name||p.name||p.email||p.user?.email||"—")}</td><td>${formatMoney(p.amount??p.orderAmount)}</td><td>${escapeHtml(p.provider||p.paymentGateway||"Cashfree")}</td><td>${formatDate(p.createdAt||p.created_at)}</td><td>${statusPill(p.status||p.paymentStatus)}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">No matching payments.</td></tr>';$("#paymentsCount").textContent=`${rows.length} of ${payments.length} transactions`;}
+export async function loadPayments(){try{const res=await apiGet(CONFIG.ENDPOINTS.payments);payments=asArray(res);render();return payments;}catch(e){toast(e.message,true);throw e;}}
+export function initPayments(){$("#paymentSearch").addEventListener("input",debounce(render,250));$("#paymentFilter").addEventListener("change",render);$("#refreshPaymentsBtn").addEventListener("click",loadPayments);}

@@ -1,6 +1,11 @@
+// ==========================================
+// DOM ELEMENTS
+// ==========================================
+
 const menuToggle = document.getElementById("menuToggle");
 const sidebar = document.getElementById("sidebar");
 const toast = document.getElementById("toast");
+const adminBtn = document.getElementById("adminBtn");
 
 // ==========================================
 // TOAST NOTIFICATION
@@ -47,13 +52,22 @@ document.querySelectorAll(".main-nav a").forEach((link) => {
   });
 });
 
+// ==========================================
+// LOGOUT
+// ==========================================
+
 function logoutUser(event) {
   event.preventDefault();
 
   localStorage.removeItem("token");
   localStorage.removeItem("user");
+
   window.location.href = "../loginAuth/index.html";
 }
+
+// ==========================================
+// HEALTH AI
+// ==========================================
 
 function openHealthAI() {
   window.location.href = "../aiHealthAssistance/aiHealth.html";
@@ -106,24 +120,44 @@ async function fetchUserProfile() {
   }
 
   try {
+    console.log("Fetching user profile...");
+
     const response = await api.get("/user/me");
 
-    const user = response.data.data;
+    const user = response.data?.data;
 
     if (!response.data.success || !user) {
       throw new Error("Invalid profile response");
     }
 
-    // Uncomment to check the exact field names your API returns
-    // console.log("User profile:", user);
+    console.log("User profile fetched successfully:", user);
 
-    // Update user information
+    // ======================================
+    // ADMIN PANEL VISIBILITY
+    // ======================================
+
+    const adminPanel = document.getElementById("adminPanel");
+
+    if (adminPanel) {
+      adminPanel.hidden = user.role !== "admin";
+    }
+
+    // ======================================
+    // UPDATE USER INFORMATION
+    // ======================================
+
     updateUserDetails(user);
 
-    // Update BMI / BMR / body fat information
+    // ======================================
+    // UPDATE BMI INFORMATION
+    // ======================================
+
     updateBMI(user.BMIs);
 
-    // Premium-related UI (must run here, where `user` exists)
+    // ======================================
+    // PREMIUM UI
+    // ======================================
+
     const isPremium =
       user.isPremium === true ||
       user.isPremium === "true" ||
@@ -137,6 +171,7 @@ async function fetchUserProfile() {
 
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
+      localStorage.removeItem("user");
 
       window.location.href = "../loginAuth/index.html";
       return;
@@ -209,17 +244,20 @@ function updateBMI(bmiRecords) {
     bfpFoot: document.getElementById("bfpFoot"),
   };
 
-  // Safe setter so a missing element never breaks the script
+  // Safe setter
   function setText(el, text) {
     if (el) el.textContent = text;
   }
 
-  // Reset all metrics when no valid record exists
+  // Reset metrics
   function resetMetrics() {
     setText(elements.bmiValue, "--");
     setText(elements.bmiFoot, "No BMI record available");
     setText(elements.bmiCategory, "Not available");
-    if (elements.bmiMarker) elements.bmiMarker.style.display = "none";
+
+    if (elements.bmiMarker) {
+      elements.bmiMarker.style.display = "none";
+    }
 
     setText(elements.bmrValue, "--");
     setText(elements.bmrFoot, "No BMR record available");
@@ -276,6 +314,7 @@ function updateBMI(bmiRecords) {
   // BMI scale marker
   if (elements.bmiMarker) {
     elements.bmiMarker.style.display = "block";
+
     elements.bmiMarker.style.left = `${Math.min(Math.max((bmi / 40) * 100, 0), 100)}%`;
   }
 
@@ -283,7 +322,9 @@ function updateBMI(bmiRecords) {
   setText(
     elements.bmrValue,
     Number.isFinite(bmr)
-      ? bmr.toLocaleString("en-IN", { maximumFractionDigits: 1 })
+      ? bmr.toLocaleString("en-IN", {
+          maximumFractionDigits: 1,
+        })
       : "--",
   );
 
@@ -315,13 +356,13 @@ function updateSubscription(isPremium) {
   if (!subscriptionBtn) return;
 
   if (isPremium) {
-    // Premium user: show only the golden crown
+    // Premium user: show only golden crown
     subscriptionBtn.innerHTML = `<span class="crown-icon premium-crown">♛</span>`;
 
     subscriptionBtn.disabled = true;
     subscriptionBtn.classList.add("premium-user");
   } else {
-    // Regular user: show subscription button
+    // Regular user
     subscriptionBtn.innerHTML = `
       <span class="crown-icon">♛</span>
       <span id="subscriptionText">Get Subscription</span>
@@ -333,6 +374,10 @@ function updateSubscription(isPremium) {
   }
 }
 
+// ==========================================
+// PREMIUM PDF BUTTON
+// ==========================================
+
 function updatePDFButton(isPremium) {
   const pdfButton = document.getElementById("pdfDownloadBtn");
 
@@ -340,6 +385,10 @@ function updatePDFButton(isPremium) {
 
   pdfButton.hidden = !isPremium;
 }
+
+// ==========================================
+// PREMIUM BMI BUTTON
+// ==========================================
 
 function updatePremiumBMIButton(isPremium) {
   const addBmiBtn = document.getElementById("addBmiBtn");
@@ -365,8 +414,9 @@ document.getElementById("activityPeriod")?.addEventListener("click", () => {
   showToast("Showing your activity for this week.");
 });
 
-// The Get Subscription button redirects via its inline onclick in index.html,
-// so the old "Subscription module is ready to connect" toast was removed.
+// ==========================================
+// PDF DOWNLOAD
+// ==========================================
 
 document
   .getElementById("pdfDownloadBtn")
@@ -375,7 +425,9 @@ document
       const response = await api.post(
         "/bmi/generate-pdf",
         {},
-        { responseType: "blob" },
+        {
+          responseType: "blob",
+        },
       );
 
       const pdfBlob = new Blob([response.data], {
@@ -385,16 +437,19 @@ document
       const url = URL.createObjectURL(pdfBlob);
 
       const link = document.createElement("a");
+
       link.href = url;
       link.download = "Routine-Health-Report.pdf";
 
       document.body.appendChild(link);
+
       link.click();
       link.remove();
 
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error("PDF Download Error:", error);
+
       showToast("Unable to download your health report.");
     }
   });
@@ -404,24 +459,39 @@ document
 // ==========================================
 
 (function () {
-  var root = document.getElementById("gymClock");
+  const root = document.getElementById("gymClock");
+
   if (!root) return;
 
-  var NS = "http://www.w3.org/2000/svg",
-    C = 200,
-    CIRC = 1137.3;
-  var svg = root.querySelector(".gc-face svg");
-  var ticks = svg.querySelector("#ticks"),
-    nums = svg.querySelector("#nums");
-  function el(n, a, p) {
-    var e = document.createElementNS(NS, n);
-    for (var k in a) e.setAttribute(k, a[k]);
-    p.appendChild(e);
-    return e;
+  const NS = "http://www.w3.org/2000/svg";
+  const C = 200;
+  const CIRC = 1137.3;
+
+  const svg = root.querySelector(".gc-face svg");
+
+  if (!svg) return;
+
+  const ticks = svg.querySelector("#ticks");
+  const nums = svg.querySelector("#nums");
+
+  if (!ticks || !nums) return;
+
+  function el(name, attributes, parent) {
+    const element = document.createElementNS(NS, name);
+
+    for (const key in attributes) {
+      element.setAttribute(key, attributes[key]);
+    }
+
+    parent.appendChild(element);
+
+    return element;
   }
 
-  for (var i = 0; i < 60; i++) {
-    var big = i % 5 === 0;
+  // Generate clock ticks
+  for (let i = 0; i < 60; i++) {
+    const big = i % 5 === 0;
+
     el(
       "line",
       {
@@ -433,54 +503,85 @@ document
         "stroke-width": big ? 4 : 1.5,
         "stroke-linecap": "round",
         opacity: big ? 1 : 0.6,
-        transform: "rotate(" + i * 6 + " " + C + " " + C + ")",
+        transform: `rotate(${i * 6} ${C} ${C})`,
       },
       ticks,
     );
   }
-  for (var h = 1; h <= 12; h++) {
-    var a = (h * Math.PI) / 6;
+
+  // Generate clock numbers
+  for (let h = 1; h <= 12; h++) {
+    const angle = (h * Math.PI) / 6;
+
     el(
       "text",
-      { class: "num", x: C + Math.sin(a) * 113, y: C - Math.cos(a) * 113 },
+      {
+        class: "num",
+        x: C + Math.sin(angle) * 113,
+        y: C - Math.cos(angle) * 113,
+      },
       nums,
     ).textContent = h;
   }
 
-  var hH = svg.querySelector("#hHand"),
-    mH = svg.querySelector("#mHand"),
-    sH = svg.querySelector("#sHand");
-  var ring = svg.querySelector("#ring");
-  var digital = document.getElementById("digital"),
-    msg = document.getElementById("msg");
-  var wrap = document.getElementById("plateWrap"),
-    stopBtn = document.getElementById("stopBtn");
-  var setsEl = document.getElementById("sets");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var lastSec = -1,
-    rest = null;
+  const hH = svg.querySelector("#hHand");
+  const mH = svg.querySelector("#mHand");
+  const sH = svg.querySelector("#sHand");
 
-  function place(g, d) {
-    g.setAttribute(
+  const ring = svg.querySelector("#ring");
+
+  const digital = document.getElementById("digital");
+  const msg = document.getElementById("msg");
+
+  const wrap = document.getElementById("plateWrap");
+  const stopBtn = document.getElementById("stopBtn");
+
+  const setsEl = document.getElementById("sets");
+
+  // Prevent errors if required HTML elements are missing
+  if (
+    !hH ||
+    !mH ||
+    !sH ||
+    !ring ||
+    !digital ||
+    !msg ||
+    !wrap ||
+    !stopBtn ||
+    !setsEl
+  ) {
+    return;
+  }
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let lastSec = -1;
+  let rest = null;
+
+  function place(element, degrees) {
+    element.setAttribute(
       "transform",
-      "translate(" + C + " " + C + ") rotate(" + d + ")",
+      `translate(${C} ${C}) rotate(${degrees})`,
     );
   }
-  function pad(n) {
-    return n < 10 ? "0" + n : "" + n;
+
+  function pad(number) {
+    return number < 10 ? "0" + number : "" + number;
   }
 
-  function message(hr) {
-    if (hr < 5) return "Late-night grind. Respect.";
-    if (hr < 9) return "Morning session. Go get it.";
-    if (hr < 12) return "Prime time. Add a plate.";
-    if (hr < 15) return "Lunch lift. Eat, then press.";
-    if (hr < 19) return "Peak hours. Own the floor.";
+  function message(hour) {
+    if (hour < 5) return "Late-night grind. Respect.";
+    if (hour < 9) return "Morning session. Go get it.";
+    if (hour < 12) return "Prime time. Add a plate.";
+    if (hour < 15) return "Lunch lift. Eat, then press.";
+    if (hour < 19) return "Peak hours. Own the floor.";
+
     return "Last set of the day. Finish strong.";
   }
 
   function dayKey() {
-    var d = new Date();
+    const d = new Date();
+
     return (
       "gymclock-sets-" +
       d.getFullYear() +
@@ -490,126 +591,267 @@ document
       d.getDate()
     );
   }
-  var sets = 0;
+
+  // Restore daily sets
+  let sets = 0;
+
   try {
     sets = parseInt(localStorage.getItem(dayKey()), 10) || 0;
-  } catch (e) {}
+  } catch (error) {
+    console.error("Unable to read gym sets:", error);
+  }
+
   setsEl.textContent = sets;
+
+  // ======================================
+  // TIMER BEEP
+  // ======================================
 
   function beep() {
     try {
-      var ac = new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.25, 0.5].forEach(function (t) {
-        var o = ac.createOscillator(),
-          g = ac.createGain();
-        o.type = "square";
-        o.frequency.value = 880;
-        g.gain.setValueAtTime(0.12, ac.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.18);
-        o.connect(g);
-        g.connect(ac.destination);
-        o.start(ac.currentTime + t);
-        o.stop(ac.currentTime + t + 0.2);
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      const audioContext = new AudioContextClass();
+
+      [0, 0.25, 0.5].forEach((time) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "square";
+        oscillator.frequency.value = 880;
+
+        gain.gain.setValueAtTime(0.12, audioContext.currentTime + time);
+
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioContext.currentTime + time + 0.18,
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start(audioContext.currentTime + time);
+        oscillator.stop(audioContext.currentTime + time + 0.2);
       });
-    } catch (e) {}
+    } catch (error) {
+      console.error("Audio notification unavailable:", error);
+    }
   }
 
-  function startRest(sec) {
-    rest = { end: Date.now() + sec * 1000, total: sec * 1000 };
+  // ======================================
+  // START REST TIMER
+  // ======================================
+
+  function startRest(seconds) {
+    rest = {
+      end: Date.now() + seconds * 1000,
+      total: seconds * 1000,
+    };
+
     ring.setAttribute("opacity", "1");
+
     stopBtn.hidden = false;
+
     wrap.classList.remove("done");
   }
+
+  // ======================================
+  // STOP REST TIMER
+  // ======================================
+
   function stopRest(finished) {
     rest = null;
+
     ring.setAttribute("opacity", "0");
+
     stopBtn.hidden = true;
+
     digital.classList.remove("resting");
+
     lastSec = -1;
+
     if (finished) {
       wrap.classList.add("done");
+
       beep();
-      setTimeout(function () {
+
+      setTimeout(() => {
         wrap.classList.remove("done");
       }, 3200);
     }
   }
 
-  root.querySelectorAll("[data-rest]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      startRest(parseInt(b.getAttribute("data-rest"), 10));
+  // ======================================
+  // REST TIMER BUTTONS
+  // ======================================
+
+  root.querySelectorAll("[data-rest]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const seconds = parseInt(button.getAttribute("data-rest"), 10);
+
+      if (!Number.isFinite(seconds) || seconds <= 0) return;
+
+      startRest(seconds);
+
       sets++;
+
       setsEl.textContent = sets;
+
       try {
         localStorage.setItem(dayKey(), sets);
-      } catch (e) {}
+      } catch (error) {
+        console.error("Unable to save gym sets:", error);
+      }
     });
   });
-  stopBtn.addEventListener("click", function () {
+
+  stopBtn.addEventListener("click", () => {
     stopRest(false);
   });
 
-  function tick() {
-    var d = new Date(),
-      s = d.getSeconds() + (reduce ? 0 : d.getMilliseconds() / 1000);
-    var m = d.getMinutes() + s / 60,
-      hr = (d.getHours() % 12) + m / 60;
-    place(sH, s * 6);
-    place(mH, m * 6);
-    place(hH, hr * 30);
+  // ======================================
+  // CLOCK AND TIMER UPDATE
+  // ======================================
 
+  function tick() {
+    const d = new Date();
+
+    const seconds = d.getSeconds() + (reduce ? 0 : d.getMilliseconds() / 1000);
+
+    const minutes = d.getMinutes() + seconds / 60;
+
+    const hour = (d.getHours() % 12) + minutes / 60;
+
+    // Analog clock
+    place(sH, seconds * 6);
+    place(mH, minutes * 6);
+    place(hH, hour * 30);
+
+    // Rest timer
     if (rest) {
-      var left = rest.end - Date.now();
-      if (left <= 0) stopRest(true);
-      else {
+      const left = rest.end - Date.now();
+
+      if (left <= 0) {
+        stopRest(true);
+      } else {
         ring.setAttribute("stroke-dashoffset", CIRC * (1 - left / rest.total));
-        var secs = Math.ceil(left / 1000);
+
+        const remainingSeconds = Math.ceil(left / 1000);
+
         digital.textContent =
-          "REST " + Math.floor(secs / 60) + ":" + pad(secs % 60);
+          "REST " +
+          Math.floor(remainingSeconds / 60) +
+          ":" +
+          pad(remainingSeconds % 60);
+
         digital.classList.add("resting");
+
         msg.textContent =
-          secs <= 5 ? "Chalk up. Next set." : "Breathe. Recover.";
+          remainingSeconds <= 5 ? "Chalk up. Next set." : "Breathe. Recover.";
       }
     }
 
+    // Update digital clock every second
     if (d.getSeconds() !== lastSec) {
       lastSec = d.getSeconds();
-      var h12 = d.getHours() % 12 || 12,
-        ap = d.getHours() < 12 ? "AM" : "PM";
+
+      const h12 = d.getHours() % 12 || 12;
+
+      const ap = d.getHours() < 12 ? "AM" : "PM";
+
       svg.setAttribute(
         "aria-label",
-        "Analog clock, " + h12 + ":" + pad(d.getMinutes()) + " " + ap,
+        `Analog clock, ${h12}:${pad(d.getMinutes())} ${ap}`,
       );
+
       if (!rest) {
-        digital.textContent =
-          h12 + ":" + pad(d.getMinutes()) + ":" + pad(lastSec) + " " + ap;
+        digital.textContent = `${h12}:${pad(d.getMinutes())}:${pad(lastSec)} ${ap}`;
+
         msg.textContent = message(d.getHours());
       }
+
+      // Clock animation
       if (lastSec === 0 && !reduce && !wrap.classList.contains("done")) {
         wrap.classList.remove("thud");
+
         void wrap.offsetWidth;
+
         wrap.classList.add("thud");
       }
     }
-    reduce ? setTimeout(tick, 250) : requestAnimationFrame(tick);
+
+    if (reduce) {
+      setTimeout(tick, 250);
+    } else {
+      requestAnimationFrame(tick);
+    }
   }
+
   tick();
 })();
 
-document.addEventListener("DOMContentLoaded", () => {
-  const adminPanel = document.getElementById("adminPanel");
+// ==========================================
+// ADMIN ACCESS VERIFICATION
+// ==========================================
 
-  const user = JSON.parse(localStorage.getItem("user"));
+adminBtn?.addEventListener("click", async () => {
+  try {
+    adminBtn.disabled = true;
 
-  if (user && user.role === "admin") {
-    adminPanel.hidden = false;
-  } else {
-    adminPanel.hidden = true;
+    console.log("Verifying admin access...");
+
+    // Fetch actual user details from backend
+    const response = await api.get("/user/me");
+
+    const user = response.data?.data;
+
+    if (!response.data?.success || !user) {
+      throw new Error("Invalid user profile response");
+    }
+
+    console.log("Verified user role:", user.role);
+
+    // Admin access
+    if (user.role === "admin") {
+      window.location.href = "../../routine-admin-panel/admin.html";
+    } else {
+      // Normal user
+      window.location.replace("./bmiHome.html");
+    }
+  } catch (error) {
+    console.error("Admin access verification failed:", error);
+
+    if (error.response?.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      window.location.href = "../loginAuth/index.html";
+      return;
+    }
+
+    if (error.response?.status === 403) {
+      window.location.replace("./bmiHome.html");
+      return;
+    }
+
+    showToast(
+      error.response?.data?.message ||
+        "Unable to verify admin access. Please try again.",
+    );
+  } finally {
+    if (adminBtn) {
+      adminBtn.disabled = false;
+    }
   }
 });
+
 // ==========================================
 // INITIALIZE DASHBOARD
 // ==========================================
 
 updateTodayDate();
+
+// This calls GET /user/me when dashboard loads.
+// The returned database role controls admin panel visibility.
 fetchUserProfile();
