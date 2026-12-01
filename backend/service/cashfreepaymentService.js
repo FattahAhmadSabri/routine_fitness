@@ -48,7 +48,7 @@ const createOrder = async (
       order_expiry_time: expiryDate.toISOString(),
     };
 
-    console.log("Sending request to Cashfree:", request);
+    
 
     const response = await cashfree.PGCreateOrder(request);
 

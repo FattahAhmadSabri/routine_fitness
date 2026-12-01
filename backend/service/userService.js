@@ -33,7 +33,7 @@ const loginService = async (email, password) => {
   }
 
   const comparedPassword = await comparePassword(password, user.password);
-  console.log(comparedPassword);
+  
   if (!comparedPassword) {
     return false;
   }

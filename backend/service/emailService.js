@@ -23,8 +23,6 @@ const sendEmail = async (to, subject, htmlContent) => {
       htmlContent,
     });
 
-    console.log("Email Sent");
-
     return response;
   } catch (error) {
     throw error;

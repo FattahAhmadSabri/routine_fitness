@@ -25,8 +25,6 @@ async function handlePayment(event) {
       customerPhone,
     });
 
-    console.log("Payment Response:", response.data);
-
     const paymentSessionId = response.data.data?.payment_session_id;
 
     if (!paymentSessionId) {
@@ -38,11 +36,7 @@ async function handlePayment(event) {
       paymentSessionId,
       redirectTarget: "_self",
     });
-
-    console.log("Checkout Result:", result);
   } catch (error) {
-    console.error("Payment Error:", error);
-
     alert(error.response?.data?.message || "Unable to initiate payment.");
   }
 }

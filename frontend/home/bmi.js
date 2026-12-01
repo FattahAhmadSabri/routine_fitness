@@ -120,7 +120,7 @@ async function fetchUserProfile() {
   }
 
   try {
-    console.log("Fetching user profile...");
+    
 
     const response = await api.get("/user/me");
 
@@ -130,7 +130,7 @@ async function fetchUserProfile() {
       throw new Error("Invalid profile response");
     }
 
-    console.log("User profile fetched successfully:", user);
+   
 
     // ======================================
     // ADMIN PANEL VISIBILITY
@@ -799,7 +799,7 @@ adminBtn?.addEventListener("click", async () => {
   try {
     adminBtn.disabled = true;
 
-    console.log("Verifying admin access...");
+   
 
     // Fetch actual user details from backend
     const response = await api.get("/user/me");
@@ -810,7 +810,6 @@ adminBtn?.addEventListener("click", async () => {
       throw new Error("Invalid user profile response");
     }
 
-    console.log("Verified user role:", user.role);
 
     // Admin access
     if (user.role === "admin") {

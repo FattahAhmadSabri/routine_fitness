@@ -63,14 +63,12 @@ loginForm?.addEventListener("submit", async (e) => {
 
   message.textContent = "";
 
-  // Email validation
   if (!emailInput.checkValidity() || !email) {
     showMessage("Please enter a valid email.");
     emailInput.focus();
     return;
   }
 
-  // Password validation
   if (!password) {
     showMessage("Please enter your password.");
     passwordInput.focus();
@@ -85,21 +83,45 @@ loginForm?.addEventListener("submit", async (e) => {
       password,
     });
 
-    if (!response.data.success || !response.data.token) {
-      showMessage(response.data.message || "Login failed.");
+    const result = response.data;
+
+    if (!result.success || !result.token) {
+      showMessage(result.message || "Login failed.");
       return;
     }
 
-    // Store JWT token only
-    localStorage.setItem("token", response.data.token);
+    // User details are inside result.data
+    const user = result.data;
 
-    // Clear any old user information
-    localStorage.removeItem("user");
+    if (!user || !user.role) {
+      showMessage("User role not found in login response.");
+      console.error("Login response:", result);
+      return;
+    }
+
+    // Store JWT token
+    localStorage.setItem("token", result.token);
+
+    // Store user details
+    localStorage.setItem(
+      "user",
+      JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isPremium: user.isPremium,
+      }),
+    );
 
     showMessage("Login successful!", "success");
 
-    // Redirect to home dashboard
-    window.location.href = "../home/bmiHome.html";
+    // Role-based redirect
+    if (user.role.toLowerCase() === "admin") {
+      window.location.href = "../routine-admin-panel/admin.html";
+    } else {
+      window.location.href = "../home/bmiHome.html";
+    }
   } catch (error) {
     if (error.response) {
       const status = error.response.status;
