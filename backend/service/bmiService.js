@@ -3,7 +3,7 @@ const { Op } = require("sequelize");
 
 const createBmiService = async (data) => {
   const { name, age, weight, height, gender, userId } = data;
-  
+
   if (
     !age ||
     age <= 0 ||
@@ -45,10 +45,32 @@ const createBmiService = async (data) => {
   return newBMI;
 };
 
-const getBMIService = async () => {
-  return await BMI.findAll();
-};
+const getBMIService = async ({ page = 1, limit = 10, search = "" }) => {
+  const offset = (page - 1) * limit;
 
+  const where = {};
+
+  if (search) {
+    where.userId = {
+      [Op.iLike]: `%${search}%`,
+    };
+  }
+
+  const result = await BMI.findAndCountAll({
+    where,
+    order: [["createdAt", "DESC"]],
+    limit,
+    offset,
+  });
+
+  return {
+    rows: result.rows,
+    totalCount: result.count,
+    currentPage: page,
+    limit,
+    totalPages: Math.ceil(result.count / limit),
+  };
+};
 const getBMIByIdService = async (id) => {
   return await BMI.findByPk(id);
 };

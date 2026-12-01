@@ -13,7 +13,7 @@
       <div class="gate-card">
         <span class="spinner" id="gateSpinner"></span>
         <p id="gateMessage">Verifying administrator access…</p>
-        <a id="gateLogin" href="../../loginAuth/index.html" hidden
+        <a id="gateLogin" href="../loginAuth/index.html" hidden
           >Return to sign in</a
         >
       </div>
@@ -178,7 +178,21 @@
                 </tbody>
               </table>
             </div>
-            <div class="table-footer"><span id="usersCount">0 users</span></div>
+            <div class="table-footer">
+              <span id="usersCount">0 users</span>
+
+              <div class="pagination">
+                <button id="usersPrevBtn" class="btn subtle" disabled>
+                  ← Previous
+                </button>
+
+                <span id="usersPageInfo">Page 1 of 1</span>
+
+                <button id="usersNextBtn" class="btn subtle" disabled>
+                  Next →
+                </button>
+              </div>
+            </div>
           </div>
         </section>
         <section class="page" id="page-payments">
@@ -224,7 +238,31 @@
                 </tbody>
               </table>
             </div>
-            <div class="table-footer" id="paymentsCount">0 transactions</div>
+            <div class="table-footer payments-footer">
+              <span id="paymentsCount">0 transactions</span>
+
+              <div class="pagination" id="paymentsPagination">
+                <button
+                  class="btn subtle"
+                  id="paymentsPrevBtn"
+                  type="button"
+                  disabled
+                >
+                  ← Previous
+                </button>
+
+                <span id="paymentsPageInfo">Page 1 of 1</span>
+
+                <button
+                  class="btn subtle"
+                  id="paymentsNextBtn"
+                  type="button"
+                  disabled
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
           </div>
         </section>
         <section class="page" id="page-health">
@@ -267,7 +305,21 @@
                 </tbody>
               </table>
             </div>
-            <div class="table-footer" id="healthCount">0 records</div>
+            <div class="table-footer">
+              <span id="healthCount">0 records</span>
+
+              <div class="pagination">
+                <button id="healthPrevBtn" class="btn subtle" disabled>
+                  ← Previous
+                </button>
+
+                <span id="healthPageInfo">Page 1 of 1</span>
+
+                <button id="healthNextBtn" class="btn subtle" disabled>
+                  Next →
+                </button>
+              </div>
+            </div>
           </div>
         </section>
         <section class="page" id="page-ai">

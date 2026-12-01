@@ -7,11 +7,11 @@ export const CONFIG = Object.freeze({
   ENDPOINTS: Object.freeze({
     me: "/user/me",
     users: "/user/all",
-    createUser: "/user/register",       // Confirm this route exists in your backend.
+    createUser: "/user/register", // Confirm this route exists in your backend.
     userById: (id) => `/user/${encodeURIComponent(id)}`,
-    payments: "/payment/all",
+    payments: "/payments/all",
     health: "/bmi/all",
-    ai: "/admin/ai-activity",         // Optional; requires a backend admin route.
-    stats: "/admin/stats",            // Optional; falls back to locally loaded totals.
+    ai: "/admin/ai-activity", // Optional; requires a backend admin route.
+    stats: "/admin/stats", // Optional; falls back to locally loaded totals.
   }),
 });

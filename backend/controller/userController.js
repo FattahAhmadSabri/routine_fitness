@@ -7,7 +7,6 @@ const {
   getAllUserService,
   updateUserByIdService,
   deleteUserByIdService,
- 
 } = require("../service/userService");
 const { generateToken, verifyToken } = require("../utils/jwtConfig");
 const {
@@ -17,9 +16,16 @@ const {
 
 const createUserController = async (req, res) => {
   try {
-    const { name, email,age,gender,role, password } = req.body;
-    
-    const response = await createUserService(name, email,age,gender,role, password);
+    const { name, email, age, gender, role, password } = req.body;
+
+    const response = await createUserService(
+      name,
+      email,
+      age,
+      gender,
+      role,
+      password,
+    );
     return successResponse(res, 201, "User added successfully", response);
   } catch (error) {
     return errorResponse(res, 500, error.message);
@@ -56,36 +62,41 @@ const getUserByMeController = async (req, res) => {
   try {
     const response = await getUserByIdService(req.user.id);
 
-    return successResponse(
-      res,
-      200,
-      "User fetched successfully",
-      response
-    );
+    return successResponse(res, 200, "User fetched successfully", response);
   } catch (error) {
     return errorResponse(res, 500, error.message);
   }
 };
 
-const getAllUserController= async (req,res)=>{
+const getAllUserController = async (req, res) => {
   try {
-      const response = await getAllUserService()
-      return successResponse(
-      res,
-      200,
-      "User fetched successfully",
-      response
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(req.query.limit, 10) || 10),
     );
+
+    const search = String(req.query.search || "").trim();
+
+    const response = await getAllUserService({
+      page,
+      limit,
+      search,
+    });
+
+    return successResponse(res, 200, "Users fetched successfully", response);
   } catch (error) {
-    return errorResponse(res, 500, error.message);
+    console.error("Get All Users Error:", error);
+    return errorResponse(res, 500, "Unable to fetch users");
   }
-}
+};
 
 const updateUserbyIdController = async (req, res) => {
   try {
     const userId = req.params.id;
 
-    const { name, email, age, gender, role} = req.body;
+    const { name, email, age, gender, role } = req.body;
 
     const response = await updateUserByIdService(
       userId,
@@ -93,8 +104,7 @@ const updateUserbyIdController = async (req, res) => {
       email,
       age,
       gender,
-      role
-     
+      role,
     );
 
     if (!response) {
@@ -102,7 +112,6 @@ const updateUserbyIdController = async (req, res) => {
     }
 
     return successResponse(res, 200, "User updated successfully", response);
-
   } catch (error) {
     return errorResponse(res, 500, error.message);
   }
@@ -110,7 +119,7 @@ const updateUserbyIdController = async (req, res) => {
 
 const updatePasswordController = async (req, res) => {
   try {
-    const userId = req.user.id
+    const userId = req.user.id;
     const { password } = req.body;
 
     const response = await updatePasswordService(userId, password);
@@ -130,7 +139,6 @@ const updatePasswordController = async (req, res) => {
 const deleteUserController = async (req, res) => {
   try {
     const { id } = req.params;
-    
 
     const response = await deleteUserByIdService(id);
 
@@ -146,8 +154,6 @@ const deleteUserController = async (req, res) => {
   }
 };
 
-
-
 module.exports = {
   createUserController,
   loginController,
@@ -156,5 +162,5 @@ module.exports = {
   updatePasswordController,
   updateUserbyIdController,
   deleteUserController,
-  getAllUserController
+  getAllUserController,
 };

@@ -3,7 +3,7 @@ const router = express.Router();
 
 const {
   createBmi,
-  getBMI,
+  getAllBMIController,
   getBMIById,
   sortData,
   sortValue,
@@ -14,7 +14,7 @@ const authMiddleware = require("../middleware/authenticateMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
 router.post("/bmi/create", authMiddleware, createBmi);
-router.get("/bmi/all", authMiddleware, authorizeRoles("admin"), getBMI);
+router.get("/bmi/all", authMiddleware, authorizeRoles("admin"), getAllBMIController);
 router.get("/bmi/:id", authMiddleware, getBMIById);
 router.post("/sort", sortData);
 router.post("/sort-value", sortValue);

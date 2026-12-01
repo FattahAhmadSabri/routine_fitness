@@ -144,15 +144,39 @@ const updatePasswordService = async (resetId, password) => {
   }
 };
 
-const getAllUserService = async () => {
-  const response = await User.findAll({
+const getAllUserService = async ({ page = 1, limit = 10, search = "" }) => {
+  const offset = (page - 1) * limit;
+
+  const where = {};
+
+  if (search) {
+    const { Op } = require("sequelize");
+
+    where[Op.or] = [
+      { name: { [Op.iLike]: `%${search}%` } },
+      { email: { [Op.iLike]: `%${search}%` } },
+    ];
+  }
+
+  const result = await User.findAndCountAll({
+    where,
     attributes: {
       exclude: ["password"],
     },
+    order: [["createdAt", "DESC"]],
+    limit,
+    offset,
   });
 
-  return response;
+  return {
+    rows: result.rows,
+    totalCount: result.count,
+    currentPage: page,
+    limit,
+    totalPages: Math.ceil(result.count / limit),
+  };
 };
+
 const getUserByIdService = async (id) => {
   return await User.findByPk(id, {
     attributes: ["id", "name", "email", "age", "gender", "role", "isPremium"],

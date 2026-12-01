@@ -12,6 +12,11 @@ const { User, BMI } = require("../model/index");
 const { createPDFBuffer } = require("../service/pdfService");
 const { createCsvBuffer } = require("../service/csvService");
 
+const {
+  successResponse,
+  errorResponse,
+} = require("../middleware/responseHandleMiddleware");
+
 const createBmi = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -49,19 +54,37 @@ const createBmi = async (req, res) => {
   }
 };
 
-const getBMI = async (req, res) => {
+const getAllBMIController = async (req, res) => {
   try {
-    const data = await getBMIService();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
 
-    res.status(200).json({
-      success: true,
-      data,
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(req.query.limit, 10) || 10)
+    );
+
+    const search = String(req.query.search || "").trim();
+
+    const data = await getBMIService({
+      page,
+      limit,
+      search,
     });
+
+    return successResponse(
+      res,
+      200,
+      "BMI records fetched successfully",
+      data
+    );
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    console.error("Get BMI Error:", error);
+
+    return errorResponse(
+      res,
+      500,
+      "Unable to fetch BMI records"
+    );
   }
 };
 
@@ -313,7 +336,7 @@ const generatePDF = async (req, res) => {
 
 module.exports = {
   createBmi,
-  getBMI,
+  getAllBMIController,
   getBMIById,
   sortData,
   sortValue,
